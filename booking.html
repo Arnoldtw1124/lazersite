@@ -14,7 +14,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="./static/css/style.css">
 </head>
 
@@ -54,7 +54,7 @@
                 <a href="booking.html" class="header-cta-btn">
                     <i class="fas fa-calculator"></i> 線上試算・接單文字
                 </a>
-                <a href="https://x.com/arnold__laser" target="_blank" class="header-social-link" title="追蹤 X (Twitter)">
+                <a href="https://x.com/arnold__laser" target="_blank" rel="noopener noreferrer" class="header-social-link" title="追蹤 X (Twitter)">
                     <i class="fab fa-twitter"></i>
                 </a>
                 <button class="hamburger" aria-label="切換選單">
@@ -238,7 +238,7 @@
                         </button>
 
                         <!-- Twitter/X DM 按鈕 -->
-                        <a href="https://x.com/arnold__laser" target="_blank" class="btn-secondary" style="justify-content: center; font-size: 0.92rem;">
+                        <a href="https://x.com/arnold__laser" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="justify-content: center; font-size: 0.92rem;">
                             <i class="fab fa-twitter"></i> 前往 X 私訊貼上
                         </a>
 
@@ -278,7 +278,7 @@
                 </div>
                 <p>專注細節的客製化雷射雕刻工坊。結合手作溫度與工業級加工精度，為創作者與個人品牌打造高品質實體周邊。</p>
                 <div style="margin-top: 1.2rem;">
-                    <a href="https://x.com/arnold__laser" target="_blank" style="
+                    <a href="https://x.com/arnold__laser" target="_blank" rel="noopener noreferrer" style="
                         display: inline-flex;
                         align-items: center;
                         gap: 8px;
@@ -364,24 +364,14 @@
                 transition: border-color 0.2s;
             `;
 
-            let prodOptions = '';
-            AVAILABLE_PRODUCTS.forEach(p => {
-                const selected = (preSelectedProd && (p.id === preSelectedProd || p.name.includes(preSelectedProd) || preSelectedProd.includes(p.name))) ? 'selected' : '';
-                const priceLabel = p.default_price > 0 ? `NT$ ${p.default_price}` : '依需求報價';
-                prodOptions += `<option value="${p.id}" ${selected}>${p.name} (${priceLabel})</option>`;
-            });
-
             row.innerHTML = `
                 <div>
                     <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">商品品項</label>
-                    <select class="item-prod-select magic-select" onchange="onProductSelectChange(${currentId})" style="padding: 0.65rem;">
-                        ${prodOptions}
-                    </select>
+                    <select class="item-prod-select magic-select" onchange="onProductSelectChange(${currentId})" style="padding: 0.65rem;"></select>
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">款式規格</label>
-                    <select class="item-var-select magic-select" onchange="calculateTotals()" style="padding: 0.65rem;">
-                    </select>
+                    <select class="item-var-select magic-select" onchange="calculateTotals()" style="padding: 0.65rem;"></select>
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">件數 (數量)</label>
@@ -398,6 +388,18 @@
                 </div>
             `;
 
+            const prodSelectElem = row.querySelector('.item-prod-select');
+            AVAILABLE_PRODUCTS.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                const priceLabel = p.default_price > 0 ? `NT$ ${p.default_price}` : '依需求報價';
+                opt.textContent = `${p.name} (${priceLabel})`;
+                if (preSelectedProd && (p.id === preSelectedProd || p.name.includes(preSelectedProd) || preSelectedProd.includes(p.name))) {
+                    opt.selected = true;
+                }
+                prodSelectElem.appendChild(opt);
+            });
+
             container.appendChild(row);
             onProductSelectChange(currentId, preSelectedVar);
             checkRemoveButtons();
@@ -412,12 +414,12 @@
             const prodId = prodSelect.value;
             const product = AVAILABLE_PRODUCTS.find(p => p.id === prodId);
 
-            varSelect.innerHTML = '';
+            varSelect.replaceChildren();
             if (product && product.variants) {
                 product.variants.forEach(v => {
                     const opt = document.createElement('option');
                     opt.value = v.name;
-                    opt.innerText = v.label;
+                    opt.textContent = v.label;
                     opt.dataset.unitPrice = v.unit_price;
                     if (preSelectedVar && (v.name === preSelectedVar || v.name.includes(preSelectedVar) || v.label.includes(preSelectedVar))) {
                         opt.selected = true;
@@ -572,7 +574,7 @@ ${notes ? notes : '無額外備註'}`.trim();
 
         // Mobile Responsive
         const style = document.createElement('style');
-        style.innerHTML = `
+        style.textContent = `
             @media (max-width: 768px) {
                 .item-row {
                     grid-template-columns: 1fr !important;
