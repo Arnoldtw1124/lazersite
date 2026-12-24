@@ -23,7 +23,7 @@ const PRODUCTS_DATA = {
             '產品特點：天然吸水・隔熱防燙・不傷桌面'
         ],
         image: 'coaster_default.png',
-        images: ['coaster_default.png', 'coaster_square.png', 'coaster_round.png'],
+        images: ['coaster_default.png', 'coaster_square.png', 'coaster_groove.png', 'coaster_round.png'],
         variants: [
             { name: '10*10 方形款 (厚5mm)', image: 'coaster_square.png', price: 'NT$ 150', unit_price: 150 },
             { name: '10*10 凹槽款 (厚10mm)', image: 'coaster_groove.png', price: 'NT$ 150', unit_price: 150 },

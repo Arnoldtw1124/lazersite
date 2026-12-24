@@ -198,7 +198,7 @@
                         text-decoration: none;
                         font-size: 0.88rem;
                         transition: all 0.2s;
-                    \"><i class="fab fa-twitter"></i> @arnold__laser</a>
+                    "><i class="fab fa-twitter"></i> @arnold__laser</a>
                 </div>
             </div>
 
@@ -280,9 +280,14 @@
                     thumb.src = `./static/images/${imgName}`;
                     thumb.style = "width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--border-card); transition: all 0.2s; background: #fff;";
                     thumb.onmouseover = () => { thumb.style.borderColor = "var(--accent-gold)"; };
-                    thumb.onmouseout = () => { thumb.style.borderColor = "var(--border-card)"; };
+                    thumb.onmouseout = () => { thumb.style.borderColor = thumb.dataset.active === 'true' ? "var(--accent-gold)" : "var(--border-card)"; };
                     thumb.onclick = () => {
                         mainImg.src = `./static/images/${imgName}`;
+                        galleryElem.querySelectorAll('img').forEach(t => {
+                            const isActive = t === thumb;
+                            t.dataset.active = isActive ? 'true' : 'false';
+                            t.style.borderColor = isActive ? 'var(--accent-gold)' : 'var(--border-card)';
+                        });
                     };
                     galleryElem.appendChild(thumb);
                 });
@@ -301,10 +306,29 @@
             }
 
             // Variants
+            function applyVariantSelection(v) {
+                const vName = typeof v === 'object' ? v.name : v;
+                selectedVariant = vName;
+                if (typeof v === 'object') {
+                    if (v.image) {
+                        const targetSrc = `./static/images/${v.image}`;
+                        mainImg.src = targetSrc;
+                        galleryElem.querySelectorAll('img').forEach(thumb => {
+                            const isActive = thumb.getAttribute('src') === targetSrc;
+                            thumb.style.borderColor = isActive ? 'var(--accent-gold)' : 'var(--border-card)';
+                            thumb.dataset.active = isActive ? 'true' : 'false';
+                        });
+                    }
+                    if (v.price) {
+                        document.getElementById('product-price').innerText = v.price;
+                    }
+                }
+                updateBookingLink();
+            }
+
             if (product.variants && product.variants.length > 0) {
                 document.getElementById('variant-section').style.display = 'block';
                 const container = document.getElementById('variants-container');
-                selectedVariant = product.variants[0];
 
                 product.variants.forEach((v, index) => {
                     const vName = typeof v === 'object' ? v.name : v;
@@ -318,8 +342,7 @@
                             b.classList.remove('active');
                         });
                         btn.classList.add('active');
-                        selectedVariant = vName;
-                        updateBookingLink();
+                        applyVariantSelection(v);
                     };
                     container.appendChild(btn);
                 });

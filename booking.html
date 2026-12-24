@@ -86,7 +86,7 @@
                 border: var(--border-card);
                 border-radius: var(--radius-lg);
                 padding: clamp(1.8rem, 4vw, 3rem);
-                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+                box-shadow: var(--shadow-card);
                 position: relative;
             ">
                 <form id="order-generator-form">
@@ -100,7 +100,7 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem;" class="responsive-grid-2">
                             <div>
                                 <label for="buyer-name" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
-                                    購買者稱呼 / 暱稱 <span style="color: var(--accent-rose);">*</span>
+                                    購買者稱呼 / 暱稱 <span style="color: var(--accent-rust);">*</span>
                                 </label>
                                 <input type="text" id="buyer-name" class="magic-input" required placeholder="例如：諾先生、小櫻、Arnold">
                             </div>
@@ -183,7 +183,7 @@
                             </label>
                             <textarea id="order-notes" rows="4" class="magic-textarea" placeholder="例如：
 1. 軟木杯墊需雕刻個人頭像 (圖檔雲端連結：https://drive.google.com/...)
-2. 皮革鑰匙圈刻印文字：ARNOLD 2026 (請使用手寫草寫體)
+2. 實木手機架背面刻印文字：ARNOLD 2026 (請使用手寫草寫體)
 3. 預計取件 7-11 門市：科技門市 (店號 123456)"></textarea>
                         </div>
 
@@ -209,7 +209,7 @@
                     border: 1px solid var(--accent-gold);
                     border-radius: var(--radius-md);
                     padding: clamp(1.5rem, 3vw, 2.2rem);
-                    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+                    box-shadow: var(--shadow-hover);
                     position: relative;
                 ">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; gap: 10px;">
@@ -297,7 +297,7 @@
                         text-decoration: none;
                         font-size: 0.88rem;
                         transition: all 0.2s;
-                    \"><i class="fab fa-twitter"></i> @arnold__laser</a>
+                    "><i class="fab fa-twitter"></i> @arnold__laser</a>
                 </div>
             </div>
 
@@ -334,12 +334,21 @@
     <script>
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxv-mle-uSkDbYFH5zJXwUNqd8y7yMZ5z1Vt7cug_q3_8iIZuq-aP_fuAx2zhV4f84K/exec';
 
-        // 預設品項清單 (工坊主力三品項)
+        // 從 products.js 動態載入工坊主力品項，確保款式與價格單一來源一致
         const AVAILABLE_PRODUCTS = [
-            { id: 'coaster', name: '軟木杯墊(10*10)', default_price: 150, variants: ['10*10 方形款 (NT$ 150)', '10*10 凹槽款 (NT$ 150)', '直徑10cm 圓形款 (NT$ 150)'] },
-            { id: 'diatomite_coaster', name: '珪藻土杯墊(10*10)', default_price: 180, variants: ['10*10 純淨白款 (NT$ 180)', '10*10 淺石灰款 (NT$ 180)'] },
-            { id: 'wood_phone_stand', name: '實木手機架(6*6)', default_price: 180, variants: ['6*6 天然櫸木原木色 (NT$ 180)', '6*6 沉穩胡桃深木色 (NT$ 180)'] },
-            { id: 'custom', name: '其他特殊客製代刻', default_price: 0, variants: ['依需求討論後另行報價'] }
+            ...(typeof getAllProducts === 'function' ? getAllProducts() : []).map(p => ({
+                id: p.id,
+                name: p.name,
+                default_price: p.unit_price || 0,
+                variants: (p.variants || []).map(v => {
+                    if (typeof v === 'object') {
+                        const vPrice = v.unit_price || p.unit_price || 0;
+                        return { name: v.name, label: `${v.name} (NT$ ${vPrice})`, unit_price: vPrice };
+                    }
+                    return { name: v, label: v, unit_price: p.unit_price || 0 };
+                })
+            })),
+            { id: 'custom', name: '其他特殊客製代刻', default_price: 0, variants: [{ name: '依需求討論後另行報價', label: '依需求討論後另行報價', unit_price: 0 }] }
         ];
 
         let itemCount = 0;
@@ -354,7 +363,7 @@
             row.className = 'item-row';
             row.style = `
                 background: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.1);
+                border: var(--border-card);
                 border-radius: 10px;
                 padding: 1.1rem;
                 display: grid;
@@ -366,8 +375,9 @@
 
             let prodOptions = '';
             AVAILABLE_PRODUCTS.forEach(p => {
-                const selected = (preSelectedProd && (p.name.includes(preSelectedProd) || preSelectedProd.includes(p.name))) ? 'selected' : '';
-                prodOptions += `<option value="${p.id}" ${selected}>${p.name} (NT$ ${p.default_price || '議價'})</option>`;
+                const selected = (preSelectedProd && (p.id === preSelectedProd || p.name.includes(preSelectedProd) || preSelectedProd.includes(p.name))) ? 'selected' : '';
+                const priceLabel = p.default_price > 0 ? `NT$ ${p.default_price}` : '依需求報價';
+                prodOptions += `<option value="${p.id}" ${selected}>${p.name} (${priceLabel})</option>`;
             });
 
             row.innerHTML = `
@@ -391,7 +401,7 @@
                     <div class="item-subtotal" style="font-weight: 700; color: var(--accent-gold); font-family: var(--font-heading); font-size: 1.05rem; padding-top: 6px;">NT$ 0</div>
                 </div>
                 <div style="padding-top: 18px;">
-                    <button type="button" onclick="removeItemRow(${currentId})" class="delete-btn" style="background: transparent; border: none; color: #f43f5e; font-size: 1.1rem; cursor: pointer; padding: 6px 10px; border-radius: 6px;" title="移除此品項">
+                    <button type="button" onclick="removeItemRow(${currentId})" class="delete-btn" style="background: transparent; border: none; color: var(--accent-rust); font-size: 1.1rem; cursor: pointer; padding: 6px 10px; border-radius: 6px;" title="移除此品項">
                         <i class="fas fa-trash-alt"></i>
                     </button>
                 </div>
@@ -415,9 +425,10 @@
             if (product && product.variants) {
                 product.variants.forEach(v => {
                     const opt = document.createElement('option');
-                    opt.value = v;
-                    opt.innerText = v;
-                    if (preSelectedVar && v.includes(preSelectedVar)) {
+                    opt.value = v.name;
+                    opt.innerText = v.label;
+                    opt.dataset.unitPrice = v.unit_price;
+                    if (preSelectedVar && (v.name === preSelectedVar || v.name.includes(preSelectedVar) || v.label.includes(preSelectedVar))) {
                         opt.selected = true;
                     }
                     varSelect.appendChild(opt);
@@ -446,11 +457,14 @@
             });
         }
 
-        function getItemUnitPrice(productObj, variantStr) {
+        function getItemUnitPrice(productObj, varSelect) {
             if (!productObj) return 0;
-            if (variantStr && variantStr.includes('NT$')) {
-                const match = variantStr.match(/NT\$\s*(\d+)/);
-                if (match) return parseInt(match[1]);
+            const selectedOpt = varSelect && varSelect.options && varSelect.selectedIndex >= 0
+                ? varSelect.options[varSelect.selectedIndex]
+                : null;
+            if (selectedOpt && selectedOpt.dataset.unitPrice !== undefined) {
+                const parsed = parseInt(selectedOpt.dataset.unitPrice, 10);
+                if (!Number.isNaN(parsed)) return parsed;
             }
             return productObj.default_price || 0;
         }
@@ -467,10 +481,9 @@
 
                 const prodId = prodSelect.value;
                 const product = AVAILABLE_PRODUCTS.find(p => p.id === prodId);
-                const variant = varSelect.value || '';
                 const qty = Math.max(1, parseInt(qtyInput.value) || 1);
 
-                const unitPrice = getItemUnitPrice(product, variant);
+                const unitPrice = getItemUnitPrice(product, varSelect);
                 const subtotal = unitPrice * qty;
 
                 grandTotal += subtotal;
@@ -511,7 +524,7 @@
                 const variant = varSelect.value || '';
                 const qty = Math.max(1, parseInt(qtyInput.value) || 1);
 
-                const unitPrice = getItemUnitPrice(product, variant);
+                const unitPrice = getItemUnitPrice(product, varSelect);
                 const subtotal = unitPrice * qty;
                 totalAmount += subtotal;
 
@@ -526,8 +539,7 @@
 購買渠道 ${shipping}
 
 訂單
-${itemsLines.join('
-')}
+${itemsLines.join('\n')}
 總共 ${totalAmount > 0 ? totalAmount + ' 元' : '依需求另行報價'}
 
 客製備註
