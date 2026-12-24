@@ -177,7 +177,7 @@
                             <span style="color: var(--accent-gold);"><i class="fas fa-pen-nib"></i> 3.</span> 客製文字與備註需求
                         </h2>
 
-                        <div style="margin-bottom: 1.2rem;">
+                        <div>
                             <label for="order-notes" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
                                 請填寫欲刻印的文字、字型風格、尺寸要求，或圖檔雲端連結：
                             </label>
@@ -185,13 +185,6 @@
 1. 軟木杯墊需雕刻個人頭像 (圖檔雲端連結：https://drive.google.com/...)
 2. 實木手機架背面刻印文字：ARNOLD 2026 (請使用手寫草寫體)
 3. 預計取件 7-11 門市：科技門市 (店號 123456)"></textarea>
-                        </div>
-
-                        <div style="display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.88rem;">
-                            <input type="checkbox" id="sync-sheet-check" checked style="accent-color: var(--accent-gold); width: 17px; height: 17px; cursor: pointer;">
-                            <label for="sync-sheet-check" style="cursor: pointer;">
-                                送出時同時自動將訂單備份至工坊試算表（雙重防呆，即使忘記發送私訊也有後台紀錄）
-                            </label>
                         </div>
                     </div>
 
@@ -332,8 +325,6 @@
     <script src="./static/js/products.js"></script>
 
     <script>
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxv-mle-uSkDbYFH5zJXwUNqd8y7yMZ5z1Vt7cug_q3_8iIZuq-aP_fuAx2zhV4f84K/exec';
-
         // 從 products.js 動態載入工坊主力品項，確保款式與價格單一來源一致
         const AVAILABLE_PRODUCTS = [
             ...(typeof getAllProducts === 'function' ? getAllProducts() : []).map(p => ({
@@ -556,23 +547,6 @@ ${notes ? notes : '無額外備註'}`.trim();
             emailBtn.href = `mailto:?subject=${subject}&body=${body}`;
 
             outputSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-            if (document.getElementById('sync-sheet-check').checked && GOOGLE_SCRIPT_URL) {
-                fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        timestamp: new Date().toISOString(),
-                        name: buyerName,
-                        contact: '私訊/當前管道',
-                        shipping: shipping,
-                        product: itemsLines.join(' ; '),
-                        notes: notes,
-                        total: totalAmount
-                    })
-                }).catch(err => console.log('Background sync:', err));
-            }
         });
 
         function copyOrderText() {
